@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
 import { FormulaBar, type MetricName } from "@/components/formula-bar";
-import type { Preset } from "@/lib/types";
 
 // typed into the empty search bar in turn; each one matches stocks today
 const EXAMPLES = [
@@ -19,7 +18,7 @@ const rise = {
   show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const } },
 };
 
-export function HeroCopy({ companies, metrics, asOf, presets }: { companies: number; metrics: MetricName[]; asOf: string | null; presets: Preset[] }) {
+export function HeroCopy({ companies, metrics, asOf, presets }: { companies: number; metrics: MetricName[]; asOf: string | null; presets: ReactNode }) {
   const still = useReducedMotion();
   return (
     <motion.div
@@ -42,17 +41,7 @@ export function HeroCopy({ companies, metrics, asOf, presets }: { companies: num
       </motion.div>
 
       <motion.div variants={rise} className="mt-5 flex flex-wrap items-center justify-center gap-2">
-        <span className="mr-1 text-xs text-subtle">Try</span>
-        {presets.map((p) => (
-          <Link
-            key={p.id}
-            href={`/screener?preset=${p.id}`}
-            title={p.idea}
-            className="rounded-full border border-foreground/10 bg-background/60 px-3.5 py-1.5 text-[13px] text-foreground/80 backdrop-blur transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
-          >
-            {p.name}
-          </Link>
-        ))}
+        {presets}
       </motion.div>
 
       <motion.dl variants={rise} className="mt-12 grid grid-cols-3 divide-x divide-foreground/10">

@@ -1,9 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { BarList } from "@/components/charts/bar-list";
-import { ScatterMap } from "@/components/charts/scatter-map";
+import { NearViewport } from "@/components/charts/near-viewport";
 import { DEFAULT_FORMULA, FormulaBar } from "@/components/formula-bar";
 import { Panel, Section } from "@/components/section";
 import { Stat } from "@/components/stat";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 const BASE = ["close", "change_pct", "market_cap", "pe", "roce", "ret_1y"];
 const MAX_EXTRA = 4;
+const ScatterMap = dynamic(() => import("@/components/charts/scatter-map").then((module) => module.ScatterMap), { ssr: false });
 
 function median(rows: StockRow[], id: string) {
   const v = rows.map((r) => r.values[id]).filter((x): x is number => x !== null && Number.isFinite(x)).sort((a, b) => a - b);
@@ -98,9 +100,9 @@ export function Screener({ presets, metrics }: { presets: Preset[]; metrics: Met
             <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
               <Panel className="p-4">
                 <Section title="P/E vs ROCE">
-                  <div className="h-72">
+                  <NearViewport height={288}>
                     <ScatterMap rows={rows} />
-                  </div>
+                  </NearViewport>
                 </Section>
               </Panel>
               <Panel className="p-4">

@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BarList } from "@/components/charts/bar-list";
 import { PriceChart } from "@/components/charts/price-chart";
-import { ResultsChart, type Period } from "@/components/charts/results-chart";
+import { DeferredResultsChart } from "@/components/charts/deferred-results-chart";
+import type { Period } from "@/components/charts/results-chart";
 import { Change } from "@/components/change";
 import { Page, Panel, Section } from "@/components/section";
 import { Stat } from "@/components/stat";
@@ -114,7 +115,7 @@ async function Stock({ params }: { params: PageProps<"/stock/[symbol]">["params"
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Panel className="p-4">
           <Section title="Quarterly sales and profit">
-            {quarters.length ? <ResultsChart periods={quarters} /> : <p className="text-sm text-muted-foreground">No results filed</p>}
+            {quarters.length ? <DeferredResultsChart periods={quarters} /> : <p className="text-sm text-muted-foreground">No results filed</p>}
           </Section>
         </Panel>
         <Panel className="flex flex-col gap-8 p-4">
@@ -153,7 +154,7 @@ async function Stock({ params }: { params: PageProps<"/stock/[symbol]">["params"
       {years.length > 1 && (
         <Panel className="p-4">
           <Section title="Yearly sales and profit">
-            <ResultsChart periods={years} height={200} />
+            <DeferredResultsChart periods={years} height={200} />
           </Section>
         </Panel>
       )}

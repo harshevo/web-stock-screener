@@ -23,9 +23,8 @@ export const getPresets = async () => (await api<{ presets: Preset[] }>("/preset
 
 /** The presets that match at least one company today, in their order: none of them opens on an empty page. */
 export async function getLivePresets(count: number) {
-  const presets = await getPresets();
-  const matched = await Promise.all(presets.map((p) => api<{ matched: number }>("/screen", { formula: p.formula, limit: 1, fields: "close" })));
-  return presets.filter((_, i) => (matched[i]?.matched ?? 0) > 0).slice(0, count);
+  const result = await api<{ presets: Preset[] }>("/presets/active");
+  return result?.presets.slice(0, count) ?? [];
 }
 export const getMetrics = async () => (await api<{ metrics: Metric[] }>("/metrics"))?.metrics ?? [];
 export const getIndices = async () => (await api<{ indices: IndexRow[] }>("/indices"))?.indices ?? [];

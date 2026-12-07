@@ -13,13 +13,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getHeatmap, getLivePresets, getMarket, getMetrics, getRankings, getStockCount } from "@/lib/data";
 
 export default async function Home() {
-  const [market, presets, metrics, companies] = await Promise.all([getMarket(), getLivePresets(4), getMetrics(), getStockCount()]);
+  const [market, metrics, companies] = await Promise.all([getMarket(), getMetrics(), getStockCount()]);
 
   return (
     <div className="bg-home flex flex-1 flex-col">
       <section className="relative isolate flex min-h-svh items-center justify-center px-4 pt-24 pb-[20svh] sm:pt-24 sm:pb-[31svh]">
         <HeroBackground />
-        <HeroCopy companies={companies} metrics={metrics.map(({ id, name }) => ({ id, name }))} asOf={market?.as_of ?? null} presets={presets} />
+        <HeroCopy companies={companies} metrics={metrics.map(({ id, name }) => ({ id, name }))} asOf={market?.as_of ?? null} presets={
+          <Suspense fallback={<Skeleton className="h-8 w-64 rounded-full" />}><HeroPresets /></Suspense>
+        } />
       </section>
 
       <Page belowHeader={false} className="gap-16">
@@ -59,6 +61,26 @@ export default async function Home() {
         </Reveal>
       </Page>
     </div>
+  );
+}
+
+async function HeroPresets() {
+  const presets = await getLivePresets(4);
+  if (presets.length === 0) return null;
+  return (
+    <>
+      <span className="mr-1 text-xs text-subtle">Try</span>
+      {presets.map((preset) => (
+        <Link
+          key={preset.id}
+          href={`/screener?preset=${preset.id}`}
+          title={preset.idea}
+          className="rounded-full border border-foreground/10 bg-background/60 px-3.5 py-1.5 text-[13px] text-foreground/80 backdrop-blur transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+        >
+          {preset.name}
+        </Link>
+      ))}
+    </>
   );
 }
 
