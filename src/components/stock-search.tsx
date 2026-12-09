@@ -5,7 +5,14 @@ import { useEffect, useState } from "react";
 import { SearchIcon } from "lucide-react";
 import { Change } from "@/components/change";
 import { Button } from "@/components/ui/button";
-import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList, Command } from "@/components/ui/command";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  Command,
+} from "@/components/ui/command";
 import { companyName } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 import type { StocksAnswer } from "@/lib/types";
@@ -16,7 +23,11 @@ export function StockSearch() {
   const [q, setQ] = useState("");
   const router = useRouter();
   const query = q.trim();
-  const { data } = useApi<StocksAnswer>(open && query ? `stocks?q=${encodeURIComponent(query)}&limit=8&fields=change_pct` : null);
+  const { data } = useApi<StocksAnswer>(
+    open && query
+      ? `stocks?q=${encodeURIComponent(query)}&limit=8&fields=change_pct`
+      : null,
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,21 +48,42 @@ export function StockSearch() {
 
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)} className="h-9 w-9 justify-center gap-2 rounded-full bg-foreground/[0.05] px-0 text-muted-foreground hover:bg-foreground/10 sm:w-44 sm:justify-start sm:px-3.5">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setOpen(true)}
+        aria-label="Search stocks"
+        className="h-9 w-9 justify-center gap-2 rounded-full bg-foreground/[0.05] px-0 text-muted-foreground hover:bg-foreground/10 sm:w-44 sm:justify-start sm:px-3.5 md:w-9 md:justify-center md:px-0 lg:w-44 lg:justify-start lg:px-3.5"
+      >
         <SearchIcon />
-        <span className="hidden sm:inline">Search</span>
-        <kbd className="ml-auto hidden font-mono text-[10px] sm:inline">⌘K</kbd>
+        <span className="hidden sm:inline md:hidden lg:inline">Search</span>
+        <kbd className="ml-auto hidden font-mono text-[10px] sm:inline md:hidden lg:inline">
+          ⌘K
+        </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Search stocks">
         <Command shouldFilter={false}>
-          <CommandInput placeholder="Symbol or company" value={q} onValueChange={setQ} />
+          <CommandInput
+            placeholder="Symbol or company"
+            value={q}
+            onValueChange={setQ}
+          />
           <CommandList>
             {query && <CommandEmpty>No match</CommandEmpty>}
             {data?.stocks.map((s) => (
-              <CommandItem key={s.symbol} value={s.symbol} onSelect={() => go(s.symbol)} className="justify-between gap-4">
+              <CommandItem
+                key={s.symbol}
+                value={s.symbol}
+                onSelect={() => go(s.symbol)}
+                className="justify-between gap-4"
+              >
                 <span className="flex min-w-0 flex-col">
                   <span className="font-medium">{s.symbol}</span>
-                  {companyName(s.symbol, s.name) && <span className="truncate text-xs text-muted-foreground">{s.name}</span>}
+                  {companyName(s.symbol, s.name) && (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {s.name}
+                    </span>
+                  )}
                 </span>
                 <Change value={s.values.change_pct} className="text-xs" />
               </CommandItem>
