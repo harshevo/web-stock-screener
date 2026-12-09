@@ -111,6 +111,11 @@ export interface SectorRow {
   ret_3m: Num;
   ret_6m: Num;
   ret_1y: Num;
+  fii_flow_1q?: Num;
+  dii_flow_1q?: Num;
+  mf_flow_1q?: Num;
+  fpi_net?: Num;
+  fpi_net_3m?: Num;
 }
 
 export interface MarketOverview {
@@ -244,4 +249,198 @@ export interface OiChain extends OptionProfile {
   call_change: number;
   put_change: number;
   strikes: OiStrike[];
+}
+
+// ---- institutions -------------------------------------------------------------------------
+
+export interface FlowsAnswer {
+  days: { date: string; fii_net: number; dii_net: number; fii_buy?: number; fii_sell?: number; dii_buy?: number; dii_sell?: number }[];
+  months: { month: string; days: number; fii: number; dii: number }[];
+  windows: { name: string; days: number; fii: number; dii: number }[];
+  fii_streak: number;
+  dii_streak: number;
+}
+
+export interface HolderQuarter {
+  date: string;
+  holding: number;
+  change: Num;
+  price: Num;
+}
+
+/** A company an institution put money into, or took it out of, last quarter. */
+export interface HolderMove {
+  symbol: string;
+  name: string;
+  sector: string;
+  market_cap: number;
+  holding: number;
+  change: number;
+  /** ₹ crore at today's price. */
+  money: number;
+  since: Num;
+  quarters: HolderQuarter[];
+}
+
+export interface HoldersAnswer {
+  who: "fii" | "dii";
+  quarter: string | null;
+  bought: HolderMove[];
+  sold: HolderMove[];
+}
+
+export interface PositionLeg {
+  segment: "Index" | "Stock";
+  leg: "Futures" | "Calls" | "Puts";
+  long: number;
+  short: number;
+  net: number;
+  net_change: number;
+  long_share: number;
+}
+
+export interface PositioningAnswer {
+  date: string;
+  lean: string;
+  score: number;
+  reasons: { text: string; weight: number }[];
+  books: { participant: string; about: string; legs: PositionLeg[] }[];
+  fii_long_share: [string, number][];
+}
+
+export interface FpiAnswer {
+  ends: string[];
+  total: number[];
+  sectors: { sector: string; auc: number; net: number; net_3m: number; net_1y: number; share: number; series: number[] }[];
+}
+
+/** One statement as the server lays it out: the periods, then each line's values in their order. */
+export interface StatementRow {
+  id: string;
+  label: string;
+  total: boolean;
+  percent: boolean;
+  values: Num[];
+}
+
+export interface Statement {
+  periods: string[];
+  rows: StatementRow[];
+}
+
+export interface Financials {
+  symbol: string;
+  basis: "consolidated" | "standalone";
+  other_basis: "consolidated" | "standalone" | null;
+  kind: "ind-as" | "bank" | "nbfc";
+  unit: string;
+  quarterly: Statement;
+  annual: Statement;
+  balance_sheet: Statement;
+  cash_flow: Statement;
+}
+
+export interface Shareholding extends Statement {
+  symbol: string;
+  pledged: boolean | null;
+}
+
+export interface Note {
+  text: string;
+  metric: string;
+}
+
+export interface About {
+  symbol: string;
+  name: string;
+  isin: string | null;
+  listed: string | null;
+  series: string | null;
+  face_value: Num;
+  market_lot: Num;
+  shares: Num;
+  holders: Num;
+  in_fno: boolean;
+  lot_size: Num;
+  listed_years: Num;
+  extra: { sector: string | null; cap: string | null; indices: string[]; basis: string | null; as_of: string };
+  pros: Note[];
+  cons: Note[];
+}
+
+export type ValuationMeasure = "pe" | "pb" | "ev_ebitda" | "mcap_sales" | "sales_margin";
+
+export interface Valuation {
+  symbol: string;
+  measure: ValuationMeasure;
+  median?: Num;
+  points?: [string, number][];
+  periods?: string[];
+  sales?: Num[];
+  margin?: Num[];
+}
+
+export interface ChainStrike {
+  strike: number;
+  call_close: Num;
+  put_close: Num;
+  call_oi: number;
+  put_oi: number;
+  call_change: number;
+  put_change: number;
+}
+
+export interface OptionDay {
+  date: string;
+  underlying: number;
+  call_oi: number;
+  put_oi: number;
+  call_change: number;
+  put_change: number;
+  pcr: Num;
+  max_pain: Num;
+  atm: Num;
+  straddle: Num;
+  strangle: { put_strike: number; call_strike: number; premium: number } | null;
+}
+
+export interface OptionsHistory {
+  symbol: string;
+  dates: string[];
+  expiries: string[];
+  expiry: string;
+  lot: Num;
+  days: OptionDay[];
+  chain: ChainStrike[];
+  strikes: { strike: number; days: { date: string; call_oi: number; put_oi: number; call_close: Num; put_close: Num }[] }[];
+}
+
+export interface ChainOn {
+  symbol: string;
+  date: string;
+  expiry: string;
+  expiries: string[];
+  underlying: Num;
+  lot: Num;
+  pcr: Num;
+  max_pain: Num;
+  strikes: ChainStrike[];
+}
+
+export interface FutureDay {
+  date: string;
+  expiry: string;
+  close: number;
+  underlying: number;
+  basis: number;
+  change_pct: number;
+  oi: number;
+  oi_change: number;
+  volume: number;
+  build_up: "long_build_up" | "short_build_up" | "short_covering" | "long_unwinding";
+}
+
+export interface FuturesHistory {
+  symbol: string;
+  days: FutureDay[];
 }

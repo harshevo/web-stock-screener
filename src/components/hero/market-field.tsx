@@ -112,8 +112,9 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 }
 
 /** The hero's live-chart field. Still (one frame) when motion is reduced. */
-export default function MarketField({ still }: { still: boolean }) {
+export default function MarketField({ still, paused = false, className }: { still: boolean; paused?: boolean; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const hold = useRef(paused);
   const theme = useTheme();
   const colour = useRef<number[]>([]);
   const wake = useRef<() => void>(() => {});
@@ -151,12 +152,16 @@ export default function MarketField({ still }: { still: boolean }) {
     };
     fit();
 
-    const born = performance.now();
+    // the chart's clock runs only while it is drawn, so a pause holds the frame and play goes on from it
+    let clock = 0;
+    let last = 0;
     const draw = (now: number) => {
+      clock += last ? Math.min(now - last, 100) : 0;
+      last = now;
       const c = colour.current;
       gl.uniform2f(uRes, el.width, el.height);
       gl.uniform1f(uDpr, dpr);
-      gl.uniform1f(uTime, still ? 42 : 42 + (now - born) / 1000);
+      gl.uniform1f(uTime, still ? 42 : 42 + clock / 1000);
       colours.forEach((u, i) => gl.uniform3f(u, c[i * 3], c[i * 3 + 1], c[i * 3 + 2]));
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -167,7 +172,8 @@ export default function MarketField({ still }: { still: boolean }) {
     let seen = true;
     const loop = (now: number) => {
       draw(now);
-      raf = seen && !still ? requestAnimationFrame(loop) : 0;
+      raf = seen && !still && !hold.current ? requestAnimationFrame(loop) : 0;
+      if (!raf) last = 0;
     };
     const start = () => {
       if (!raf) raf = requestAnimationFrame(loop);
@@ -194,5 +200,10 @@ export default function MarketField({ still }: { still: boolean }) {
     };
   }, [still]);
 
-  return <canvas ref={canvas} className="size-full" />;
+  useEffect(() => {
+    hold.current = paused;
+    if (!paused) wake.current();
+  }, [paused]);
+
+  return <canvas ref={canvas} aria-hidden className={className ?? "size-full"} />;
 }

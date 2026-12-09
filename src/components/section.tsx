@@ -19,7 +19,7 @@ export function Page({ children, className, belowHeader = true }: { children: Re
   return (
     <main
       className={cn(
-        "mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-12 px-4 pb-8 sm:px-6 md:pb-12",
+        "wrap flex flex-1 flex-col gap-12 pb-8 md:pb-12",
         belowHeader ? "pt-24 md:pt-28" : "pt-8 md:pt-12",
         className,
       )}

@@ -1,7 +1,15 @@
 "use client";
 
-import { AreaSeries, CandlestickSeries, ColorType, HistogramSeries, createChart, type IChartApi, type UTCTimestamp } from "lightweight-charts";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AreaSeries,
+  CandlestickSeries,
+  ColorType,
+  HistogramSeries,
+  createChart,
+  type IChartApi,
+  type UTCTimestamp,
+} from "lightweight-charts";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cssRgb, rgba, useTheme } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import type { Bar } from "@/lib/types";
@@ -16,8 +24,22 @@ const RANGES = [
 
 const ts = (d: string) => (Date.parse(d + "T00:00:00Z") / 1000) as UTCTimestamp;
 
-/** Daily price as a line or candles, volume beneath, over a chosen span. */
-export function PriceChart({ bars, height = 360 }: { bars: Bar[]; height?: number }) {
+/** One look for every toggle in the toolbar: a bordered tray, the chosen one lifted, a press that steps down. */
+const tray = "inline-flex items-center rounded-xl border bg-background p-1";
+const toggle =
+  "h-9 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:scale-[0.97]";
+const chosen = "bg-foreground/[0.07] text-foreground";
+
+/** Daily price as a line or candles, volume beneath, over a chosen span. `lead` sits at the start of the toolbar. */
+export function PriceChart({
+  bars,
+  height = 360,
+  lead,
+}: {
+  bars: Bar[];
+  height?: number;
+  lead?: ReactNode;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [range, setRange] = useState("1Y");
   const [candles, setCandles] = useState(false);
@@ -41,19 +63,49 @@ export function PriceChart({ bars, height = 360 }: { bars: Bar[]; height?: numbe
     const chart: IChartApi = createChart(box.current, {
       height,
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: muted, fontFamily: "JetBrains Mono, ui-monospace, monospace", fontSize: 12, attributionLogo: false },
+      layout: {
+        background: { type: ColorType.Solid, color: "transparent" },
+        textColor: muted,
+        fontFamily: "JetBrains Mono, ui-monospace, monospace",
+        fontSize: 12,
+        attributionLogo: false,
+      },
       grid: { vertLines: { visible: false }, horzLines: { color: grid } },
-      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.22 } },
-      timeScale: { borderVisible: false, fixLeftEdge: true, fixRightEdge: true },
-      crosshair: { vertLine: { color: muted, labelBackgroundColor: ink }, horzLine: { color: muted, labelBackgroundColor: ink } },
+      rightPriceScale: {
+        borderVisible: false,
+        scaleMargins: { top: 0.08, bottom: 0.22 },
+      },
+      timeScale: {
+        borderVisible: false,
+        fixLeftEdge: true,
+        fixRightEdge: true,
+      },
+      crosshair: {
+        vertLine: { color: muted, labelBackgroundColor: ink },
+        horzLine: { color: muted, labelBackgroundColor: ink },
+      },
       handleScroll: false,
       handleScale: false,
     });
 
     if (candles) {
-      chart.addSeries(CandlestickSeries, { upColor: up, downColor: down, wickUpColor: up, wickDownColor: down, borderVisible: false }).setData(
-        shown.map((b) => ({ time: ts(b.date), open: b.open, high: b.high, low: b.low, close: b.close })),
-      );
+      chart
+        .addSeries(CandlestickSeries, {
+          upColor: up,
+          downColor: down,
+          wickUpColor: up,
+          wickDownColor: down,
+          borderVisible: false,
+        })
+        .setData(
+          shown.map((b) => ({
+            time: ts(b.date),
+            open: b.open,
+            high: b.high,
+            low: b.low,
+            close: b.close,
+          })),
+        );
     } else {
       chart
         .addSeries(AreaSeries, {
@@ -66,9 +118,25 @@ export function PriceChart({ bars, height = 360 }: { bars: Bar[]; height?: numbe
         .setData(shown.map((b) => ({ time: ts(b.date), value: b.close })));
     }
 
-    const vol = chart.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
-    chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-    vol.setData(shown.map((b, i) => ({ time: ts(b.date), value: b.volume, color: rgba(i === 0 || b.close >= shown[i - 1].close ? upC : downC, 0.35) })));
+    const vol = chart.addSeries(HistogramSeries, {
+      priceScaleId: "vol",
+      priceFormat: { type: "volume" },
+      lastValueVisible: false,
+      priceLineVisible: false,
+    });
+    chart
+      .priceScale("vol")
+      .applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+    vol.setData(
+      shown.map((b, i) => ({
+        time: ts(b.date),
+        value: b.volume,
+        color: rgba(
+          i === 0 || b.close >= shown[i - 1].close ? upC : downC,
+          0.35,
+        ),
+      })),
+    );
 
     chart.timeScale().fitContent();
     return () => chart.remove();
@@ -76,28 +144,35 @@ export function PriceChart({ bars, height = 360 }: { bars: Bar[]; height?: numbe
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg bg-muted p-[3px] text-xs">
-          {RANGES.map((r) => (
-            <button
-              key={r.label}
-              onClick={() => setRange(r.label)}
-              className={cn("rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground", r.label === range && "bg-background text-foreground shadow-sm")}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-        <div className="inline-flex rounded-lg bg-muted p-[3px] text-xs">
-          {["Line", "Candles"].map((k) => (
-            <button
-              key={k}
-              onClick={() => setCandles(k === "Candles")}
-              className={cn("rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground", (k === "Candles") === candles && "bg-background text-foreground shadow-sm")}
-            >
-              {k}
-            </button>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {lead}
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Span" className={tray}>
+            {RANGES.map((r) => (
+              <button
+                key={r.label}
+                type="button"
+                aria-pressed={r.label === range}
+                onClick={() => setRange(r.label)}
+                className={cn(toggle, "px-2.5", r.label === range && chosen)}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+          <div role="group" aria-label="Chart type" className={tray}>
+            {["Line", "Candles"].map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={(k === "Candles") === candles}
+                onClick={() => setCandles(k === "Candles")}
+                className={cn(toggle, (k === "Candles") === candles && chosen)}
+              >
+                {k}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       <div ref={box} style={{ height }} className="w-full" />

@@ -14,6 +14,17 @@ import type {
   StockDetail,
   StocksAnswer,
   Breadth,
+  FlowsAnswer,
+  FpiAnswer,
+  HoldersAnswer,
+  PositioningAnswer,
+  About,
+  ChainOn,
+  Financials,
+  FuturesHistory,
+  OptionsHistory,
+  ScreenAnswer,
+  Shareholding,
 } from "./types";
 
 // One getter per question the pages ask, named for what it returns.
@@ -40,8 +51,16 @@ export const getRankings = async (group: string, top = 5) =>
 
 export const getSectors = () => api<{ as_of: string; sectors: SectorRow[]; breadth: Breadth }>("/market/sectors");
 
-export const getFlows = () =>
-  api<{ days: { date: string; fii_net: number; dii_net: number }[]; months: { month: string; fii: number; dii: number }[] }>("/market/flows");
+export const getFlows = () => api<FlowsAnswer>("/market/flows");
+
+/** The companies FIIs or DIIs put the most money into, and took the most out of, last quarter. */
+export const getHolders = (who: "fii" | "dii") => api<HoldersAnswer>("/market/holders", { who });
+
+/** Who is long and short in futures and options, and the FII index-futures long share by day. */
+export const getPositioning = () => api<PositioningAnswer>("/market/positioning");
+
+/** NSDL's FPI net investment by sector, fortnight by fortnight. */
+export const getFpi = () => api<FpiAnswer>("/market/fpi");
 
 export const getStock = (symbol: string) => api<StockDetail>(`/stocks/${encodeURIComponent(symbol)}`, { history: "q,y" });
 
@@ -53,3 +72,28 @@ export const HEADLINE_INDICES = ["Nifty 50", "Nifty Bank", "Nifty Midcap 150", "
 
 /** One underlying's open interest by strike, for an expiry (the nearest when none is named). */
 export const getOiChain = (symbol: string, expiry?: string) => api<OiChain>(`/market/derivatives/${encodeURIComponent(symbol)}`, { expiry });
+
+/** A company's statements as filed, ₹ crore. */
+export const getFinancials = (symbol: string, basis?: string) => api<Financials>(`/stocks/${encodeURIComponent(symbol)}/financials`, { basis });
+
+/** Who owns the company, filing by filing. */
+export const getShareholding = (symbol: string) => api<Shareholding>(`/stocks/${encodeURIComponent(symbol)}/shareholding`);
+
+/** The exchange's facts about a company and the pros and cons its figures earn. */
+export const getAbout = (symbol: string) => api<About>(`/stocks/${encodeURIComponent(symbol)}/about`);
+
+/** The biggest companies of a sector by market cap, with the columns a peer table compares. */
+export const getPeers = async (sector: string, fields: string, limit = 8) =>
+  (await api<StocksAnswer>("/stocks", { sector, fields, sort: "market_cap", order: "desc", limit }))?.stocks ?? [];
+
+/** A screen's matches with the columns asked for. */
+export const runScreen = (formula: string, fields: string, limit = 100) => api<ScreenAnswer>("/screen", { formula, fields, limit });
+
+/** One underlying's options day by day, for an expiry. */
+export const getOptionsHistory = (symbol: string, expiry?: string) => api<OptionsHistory>(`/market/derivatives/${encodeURIComponent(symbol)}/history`, { expiry });
+
+/** One underlying's futures day by day. */
+export const getFuturesHistory = (symbol: string) => api<FuturesHistory>(`/market/futures/${encodeURIComponent(symbol)}`);
+
+/** One underlying's option chain on a kept day. */
+export const getChain = (symbol: string, date?: string, expiry?: string) => api<ChainOn>(`/market/derivatives/${encodeURIComponent(symbol)}/chain`, { date, expiry });

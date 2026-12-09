@@ -45,17 +45,17 @@ export function BreadthBar({ b }: { b: B }) {
 function Count({ n, label, className }: { n: number; label: string; className?: string }) {
   return (
     <span className={cn("flex flex-col", className)}>
-      <span className="tabular text-3xl font-semibold tracking-tight sm:text-4xl">{n.toLocaleString("en-IN")}</span>
+      <span className="tabular text-2xl font-semibold tracking-tight sm:text-[2rem]">{n.toLocaleString("en-IN")}</span>
       <span className="text-xs text-muted-foreground">{label}</span>
     </span>
   );
 }
 
 /** One column of the lower row: a small label, then its picture. */
-function Cell({ label, children }: { label: string; children: ReactNode }) {
+function Cell({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className="flex flex-col gap-4 p-6 sm:p-8">
-      <span className="text-xs text-muted-foreground">{label}</span>
+    <div className={cn("flex flex-col gap-4 rounded-2xl border bg-surface/70 p-5 backdrop-blur-sm sm:p-6", className)}>
+      <span className="text-[13px] text-muted-foreground">{label}</span>
       {children}
     </div>
   );
@@ -108,8 +108,8 @@ export function DaySummary({ b, flows, streaks }: { b: B; flows: FlowDay | null;
   const hl = b.new_highs + b.new_lows || 1;
   const max = Math.max(Math.abs(flows?.fii_net ?? 0), Math.abs(flows?.dii_net ?? 0));
   return (
-    <div className="overflow-hidden rounded-2xl border bg-surface/70 backdrop-blur-sm">
-      <div className="flex flex-col gap-6 p-6 sm:p-8">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-6 py-2">
         <span className={cn("inline-flex w-fit items-center gap-2 rounded-full bg-foreground/[0.05] px-3 py-1 text-xs font-medium", TONE[m.side])}>
           <span className={cn("size-1.5 rounded-full", DOT[m.side])} />
           {m.label}
@@ -117,7 +117,7 @@ export function DaySummary({ b, flows, streaks }: { b: B; flows: FlowDay | null;
         <BreadthBar b={b} />
       </div>
 
-      <div className="grid border-t sm:grid-cols-3 sm:divide-x max-sm:divide-y">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Cell label="52-week highs vs lows">
           <div className="flex items-baseline justify-between">
             <span className="tabular text-2xl font-semibold text-up">{b.new_highs}</span>
@@ -137,7 +137,7 @@ export function DaySummary({ b, flows, streaks }: { b: B; flows: FlowDay | null;
           <ShareBar value={b.above_ema_200} />
         </Cell>
 
-        <Cell label="Institutions, net today">
+        <Cell label="Institutions, net today" className="max-sm:col-span-2">
           {flows ? (
             <div className="flex flex-col gap-3">
               <FlowRow who="FII" net={flows.fii_net} max={max} streak={streaks?.fii ?? 0} />

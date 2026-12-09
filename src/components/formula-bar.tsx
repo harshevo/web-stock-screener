@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowRightIcon, Loader2Icon } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -42,10 +42,12 @@ function useTypewriter(lines: string[], on: boolean) {
 
 /**
  * The screen's formula, the same language the desktop app takes. It grows to
- * show the whole formula, completes metric names, and runs on Enter. With
+ * show the whole formula (the large one stays one line and scrolls sideways), completes metric names, and runs on Enter. With
  * `onRun` it runs in place; without, it opens the screener on it. Given
  * `examples` it starts empty and types them in turn while untouched; Enter
- * runs the one shown, Tab fills it in.
+ * runs the one shown, Tab fills it in. Each new `insert` (a fresh `key`)
+ * adds its text as one more rule, joined with `and`, and puts the caret after
+ * it to type the comparison.
  */
 export function FormulaBar({
   value,
@@ -54,7 +56,10 @@ export function FormulaBar({
   invalid,
   metrics = [],
   examples,
+  insert,
   size = "default",
+  label,
+  paused,
   className,
 }: {
   value?: string;
@@ -63,14 +68,20 @@ export function FormulaBar({
   invalid?: boolean;
   metrics?: MetricName[];
   examples?: string[];
+  insert?: { text: string; key: number };
   size?: "default" | "lg";
+  /** A visible label above the field; without one the field is named for screen readers only. */
+  label?: string;
+  /** Holds the typed examples where they are. */
+  paused?: boolean;
   className?: string;
 }) {
+  const id = useId();
   const router = useRouter();
   const input = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(value ?? (examples ? "" : DEFAULT_FORMULA));
   const [focused, setFocused] = useState(false);
-  const demo = useTypewriter(examples ?? [], !!examples && !text && !focused);
+  const demo = useTypewriter(examples ?? [], !!examples && !text && !focused && !paused);
   const [seen, setSeen] = useState(value);
   const [caret, setCaret] = useState<number | null>(null);
   const [active, setActive] = useState(0);
@@ -79,6 +90,18 @@ export function FormulaBar({
     setSeen(value);
     setText(value ?? "");
   }
+  const [seenInsert, setSeenInsert] = useState(insert?.key);
+  if (insert && insert.key !== seenInsert) {
+    setSeenInsert(insert.key);
+    const base = text.trim().replace(/\s+(and|or)$/i, "");
+    setText((base ? `${base} and ` : "") + insert.text + " ");
+  }
+  useEffect(() => {
+    const el = input.current;
+    if (!insert || !el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [insert]);
 
   const at = caret === null ? null : wordAt(text, caret);
   const suggestions = useMemo(() => {
@@ -148,11 +171,17 @@ export function FormulaBar({
       }}
       className={cn("relative w-full", className)}
     >
+      {label && (
+        <label htmlFor={id} className="mb-2 block text-center text-[13px] font-medium text-muted-foreground">
+          {label}
+        </label>
+      )}
       <div className={cn("rounded-xl", lg && "glow-ring rounded-2xl")}>
         <div
           className={cn(
-            "flex w-full items-start gap-2 rounded-xl border bg-surface/80 p-1.5 pl-4 backdrop-blur-xl transition-colors focus-within:border-primary/60",
-            lg && "gap-3 rounded-2xl border-foreground/10 bg-background p-2 pl-2.5 shadow-[0_30px_80px_-30px_color-mix(in_oklch,var(--primary)_60%,transparent)]",
+            "flex w-full gap-2 rounded-xl border bg-surface/80 p-1.5 pl-4 backdrop-blur-xl transition-colors focus-within:border-primary/60 has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-primary",
+            lg ? "flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border-foreground/10 bg-background p-2 pl-2.5 sm:flex-nowrap" : "items-start",
+            lg && " shadow-[0_30px_80px_-30px_color-mix(in_oklch,var(--primary)_60%,transparent)]",
             invalid && "border-destructive/60 focus-within:border-destructive/60",
           )}
         >
@@ -167,8 +196,10 @@ export function FormulaBar({
           </span>
           <textarea
             ref={input}
+            id={id}
             rows={1}
-            aria-label="Screen formula"
+            wrap={lg ? "off" : undefined}
+            aria-label={label ? undefined : "Screen formula"}
             aria-autocomplete="list"
             value={text}
             onChange={(e) => {
@@ -185,20 +216,22 @@ export function FormulaBar({
             spellCheck={false}
             autoComplete="off"
             className={cn(
-              "field-sizing-content max-h-40 min-w-0 flex-1 resize-none bg-transparent font-mono wrap-break-word outline-none placeholder:text-subtle",
-              lg ? "py-2 text-[15px] leading-6 placeholder:text-muted-foreground sm:text-base" : "py-1.5 text-sm leading-5",
+              "min-w-0 flex-1 resize-none rounded-md bg-transparent font-mono outline-none placeholder:text-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid",
+              lg
+                ? "h-10 overflow-x-auto overflow-y-hidden py-2 text-sm leading-6 whitespace-pre [scrollbar-width:none] placeholder:text-muted-foreground sm:text-[15px]"
+                : "field-sizing-content max-h-40 py-1.5 text-sm leading-5 wrap-break-word",
             )}
             placeholder={examples ? (focused ? "roce > 20 and pe < 25" : demo.typed + "▏") : "roce > 20 and pe < 25"}
           />
           <Button
             type="submit"
             size={lg ? "lg" : "default"}
-            className={cn("shrink-0", lg && "h-10 rounded-xl px-5 text-[15px] font-semibold")}
+            className={cn("shrink-0", lg && "h-11 rounded-xl px-5 text-[15px] font-semibold max-sm:w-full")}
             disabled={busy}
-            aria-label="Run screen"
+            aria-label={lg ? undefined : "Run screen"}
           >
             {busy ? <Loader2Icon className="animate-spin" /> : <ArrowRightIcon />}
-            <span className="hidden sm:inline">{lg ? "Screen" : "Run"}</span>
+            {lg ? <span>Find stocks</span> : <span className="hidden sm:inline">Run</span>}
           </Button>
         </div>
       </div>

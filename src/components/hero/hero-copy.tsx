@@ -1,61 +1,70 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { useState } from "react";
+import { PauseIcon, PlayIcon } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import { FormulaBar, type MetricName } from "@/components/formula-bar";
+import { HeroBackground } from "@/components/hero/hero-background";
 
 // typed into the empty search bar in turn; each one matches stocks today
 const EXAMPLES = [
-  "roce > 20 and pe < 25 and market_cap > 5000cr",
+  "roce > 20 and market_cap > 5000cr",
   "close > ema_200 and rsi_14 < 40",
   "roce > 25 and debt_equity < 0.5",
   "dividend_yield > 3 and roe > 15",
   "piotroski >= 8",
 ];
 
-const rise = {
-  hidden: { opacity: 0, y: 24, filter: "blur(8px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const } },
-};
-
-export function HeroCopy({ companies, metrics, asOf, presets }: { companies: number; metrics: MetricName[]; asOf: string | null; presets: ReactNode }) {
-  const still = useReducedMotion();
+/**
+ * The home page's first screen: what the site is, the formula to try it and
+ * the figures behind it, over the live chart. The words enter
+ * once on load (CSS, so they show without script); the chart, the typed
+ * examples and the bar's light hold still under the pause button.
+ */
+export function Hero({ companies, metrics, asOf }: { companies: number; metrics: MetricName[]; asOf: string | null }) {
+  const [paused, setPaused] = useState(false);
+  const still = useReducedMotion() ?? false;
+  const count = companies.toLocaleString("en-IN");
   return (
-    <motion.div
-      initial={still ? false : "hidden"}
-      animate="show"
-      variants={{ show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } }}
-      className="flex w-full max-w-3xl flex-col items-center text-center"
-    >
-      {/* sizes and gaps step by the golden ratio: 88 / 34 / 20 px type, 21 / 34 / 55 px space */}
-      <motion.h1 variants={rise} className="font-serif text-[3.4rem] leading-[0.95] font-normal tracking-[-0.02em] text-balance sm:text-[5.5rem]">
-        Screen the market <em className="text-gradient pr-[0.08em]">like a quant.</em>
-      </motion.h1>
+    <section id="hero" data-paused={paused || undefined} className="screen relative isolate" style={{ paddingTop: "calc(4.25rem + 48px)", paddingBottom: "64px" }}>
+      <HeroBackground paused={paused} />
+      <div className="wrap relative z-[1]">
+      <div data-enter className="hero-text enter flex flex-col items-center text-center">
+        <h1 className="max-w-[16ch] font-serif text-[2.5rem] leading-[1.02] font-normal tracking-[-0.02em] text-balance sm:text-[3.5rem] lg:text-[4rem]">
+          Stock screener for <em className="text-gradient pr-[0.08em]">every NSE company</em>
+        </h1>
 
-      <motion.p variants={rise} className="mt-5 max-w-2xl text-lg text-balance text-muted-foreground sm:text-xl">
-        Write one rule. Get every NSE stock that passes, in microseconds.
-      </motion.p>
+        <p className="mt-4 max-w-xl text-base text-balance text-muted-foreground sm:text-lg">Write one rule. Get every NSE company that passes it.</p>
 
-      <motion.div variants={rise} className="mt-9 w-full max-w-2xl">
-        <FormulaBar size="lg" metrics={metrics} examples={EXAMPLES} />
-      </motion.div>
+        <div className="mt-8 w-full max-w-xl">
+          <FormulaBar size="lg" metrics={metrics} examples={EXAMPLES} paused={paused} />
+        </div>
 
-      <motion.div variants={rise} className="mt-5 flex flex-wrap items-center justify-center gap-2">
-        {presets}
-      </motion.div>
-
-      <motion.dl variants={rise} className="mt-12 grid grid-cols-3 divide-x divide-foreground/10">
-        {[
-          [companies.toLocaleString("en-IN"), "NSE companies"],
-          [String(metrics.length), "metrics each"],
-          [asOf ? new Date(asOf + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "—", "last close"],
-        ].map(([value, label]) => (
-          <div key={label} className="flex flex-col-reverse items-center gap-1.5 px-3 sm:px-10">
-            <dt className="text-xs whitespace-nowrap text-muted-foreground">{label}</dt>
-            <dd className="font-serif text-3xl leading-none sm:text-[2.125rem]">{value}</dd>
-          </div>
-        ))}
-      </motion.dl>
-    </motion.div>
+        <dl className="mt-10 grid w-full max-w-md grid-cols-3 gap-6">
+          {[
+            [count, "NSE companies"],
+            [String(metrics.length), "metrics each"],
+            [asOf ? new Date(asOf + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "—", "last close"],
+          ].map(([value, label]) => (
+            <div key={label} className="flex flex-col-reverse gap-1.5 text-center">
+              <dt className="text-[13px] whitespace-nowrap text-foreground/75">{label}</dt>
+              <dd className="font-serif text-2xl leading-none sm:text-[2rem]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {!still && (
+          <button
+            type="button"
+            aria-pressed={paused}
+            aria-label={paused ? "Play the motion" : "Pause the motion"}
+            onClick={() => setPaused((p) => !p)}
+            className="mt-8 inline-flex size-11 items-center justify-center rounded-full border border-foreground/15 bg-background text-foreground transition-colors hover:bg-surface"
+          >
+            {paused ? <PlayIcon className="size-4" /> : <PauseIcon className="size-4" />}
+          </button>
+        )}
+      </div>
+      </div>
+    </section>
   );
 }

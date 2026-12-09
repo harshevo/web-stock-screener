@@ -3,48 +3,69 @@
 import { useRouter } from "next/navigation";
 import { CartesianGrid, Cell, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import { ChartContainer } from "@/components/ui/chart";
-import { crore, pct, ratio } from "@/lib/format";
+import { byUnit, compact, crore, pct } from "@/lib/format";
 import type { StockRow } from "@/lib/types";
 
 type Point = { symbol: string; name: string; x: number; y: number; z: number; ret: number | null };
+export type Axis = { id: string; name: string; unit: string };
 
 function quantile(sorted: number[], q: number) {
   return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : 0;
 }
 
 /**
- * Where the matches sit on price against quality: P/E across, ROCE up, bubble
- * by market cap, colour by the year's return. Outliers beyond the 95th
- * percentile are left off so the crowd stays readable.
+ * The range a crowd keeps: three times the middle half's spread beyond its
+ * quartiles, which leaves off a lone P/E of 700 among twenties at any count.
  */
-export function ScatterMap({ rows }: { rows: StockRow[] }) {
+function fence(values: number[]): [number, number] {
+  const v = [...values].sort((a, b) => a - b);
+  const [q1, q3] = [quantile(v, 0.25), quantile(v, 0.75)];
+  const iqr = q3 - q1;
+  return iqr > 0 ? [q1 - 3 * iqr, q3 + 3 * iqr] : [-Infinity, Infinity];
+}
+
+/** An axis tick in the metric's unit, kept short. */
+function tick(unit: string) {
+  return (v: number) => {
+    if (unit === "percent") return `${v}%`;
+    if (unit === "ratio") return `${v}x`;
+    if (unit === "crore" || unit === "price" || unit === "count") return compact(v);
+    return String(v);
+  };
+}
+
+/**
+ * Where the matches sit on any two metrics (P/E across and ROCE up unless
+ * chosen otherwise), bubble by market cap, colour by the year's return. Far
+ * outliers on either axis are left off so the crowd stays readable.
+ */
+export function ScatterMap({ rows, x, y }: { rows: StockRow[]; x: Axis; y: Axis }) {
   const router = useRouter();
   const raw: Point[] = rows
     .map((s) => ({
       symbol: s.symbol,
       name: s.name,
-      x: s.values.pe ?? NaN,
-      y: s.values.roce ?? NaN,
+      x: s.values[x.id] ?? NaN,
+      y: s.values[y.id] ?? NaN,
       z: s.values.market_cap ?? 0,
       ret: s.values.ret_1y ?? null,
     }))
-    .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > 0);
-  const xs = raw.map((p) => p.x).sort((a, b) => a - b);
-  const ys = raw.map((p) => p.y).sort((a, b) => a - b);
-  const xMax = quantile(xs, 0.95);
-  const [yMin, yMax] = [quantile(ys, 0.02), quantile(ys, 0.98)];
-  const points = raw.filter((p) => p.x <= xMax && p.y >= yMin && p.y <= yMax);
+    // a P/E or P/B below zero is a loss, not a price: off the chart
+    .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && !(x.unit === "ratio" && p.x < 0));
+  const [xMin, xMax] = fence(raw.map((p) => p.x));
+  const [yMin, yMax] = fence(raw.map((p) => p.y));
+  const points = raw.filter((p) => p.x >= xMin && p.x <= xMax && p.y >= yMin && p.y <= yMax);
 
   if (points.length < 3) {
-    return <div className="grid h-full place-items-center text-xs text-muted-foreground">Too few matches with a P/E and ROCE</div>;
+    return <div className="grid h-full place-items-center text-xs text-muted-foreground">Too few matches with both figures</div>;
   }
 
   return (
     <ChartContainer config={{}} className="aspect-auto h-full w-full">
-      <ScatterChart margin={{ top: 8, right: 8, bottom: 4, left: -8 }}>
+      <ScatterChart margin={{ top: 8, right: 8, bottom: 4, left: -4 }}>
         <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" />
-        <XAxis type="number" dataKey="x" name="P/E" tickLine={false} axisLine={false} domain={[0, "auto"]} tickFormatter={(v) => `${v}x`} />
-        <YAxis type="number" dataKey="y" name="ROCE" tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} />
+        <XAxis type="number" dataKey="x" name={x.name} tickLine={false} axisLine={false} domain={["auto", "auto"]} tickFormatter={tick(x.unit)} />
+        <YAxis type="number" dataKey="y" name={y.name} tickLine={false} axisLine={false} domain={["auto", "auto"]} tickFormatter={tick(y.unit)} />
         <ZAxis type="number" dataKey="z" range={[24, 520]} />
         <Tooltip
           cursor={false}
@@ -55,10 +76,10 @@ export function ScatterMap({ rows }: { rows: StockRow[] }) {
               <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-xl">
                 <div className="font-medium">{p.symbol}</div>
                 <div className="tabular mt-1 grid grid-cols-2 gap-x-4 font-mono text-muted-foreground">
-                  <span>P/E</span>
-                  <span className="text-right text-foreground">{ratio(p.x)}</span>
-                  <span>ROCE</span>
-                  <span className="text-right text-foreground">{ratio(p.y)}%</span>
+                  <span className="truncate">{x.name}</span>
+                  <span className="text-right text-foreground">{byUnit(p.x, x.unit)}</span>
+                  <span className="truncate">{y.name}</span>
+                  <span className="text-right text-foreground">{byUnit(p.y, y.unit)}</span>
                   <span>1Y</span>
                   <span className="text-right text-foreground">{pct(p.ret)}</span>
                   <span>MCap</span>

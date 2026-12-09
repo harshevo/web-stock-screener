@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { DaySummary } from "@/components/market/breadth";
+import { Contributors } from "@/components/market/contributors";
 import { Heatmap, SectorMap } from "@/components/market/heatmap";
 import { IndexStrip } from "@/components/market/index-strip";
 import { MoverList } from "@/components/market/movers";
@@ -16,6 +18,13 @@ import type { SectorRow } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Market" };
 
+const TOOLS = [
+  { href: "/derivatives", name: "Futures and options", about: "Option chain, OI, PCR, max pain, straddles, a strategy builder and futures build-up." },
+  { href: "/scans", name: "Scans", about: "Breakouts, crossovers, candles, NR7, Open = High and more on the last close." },
+  { href: "/money", name: "FII and DII activity", about: "Institutions' cash and F&O flows, day by day and month by month." },
+  { href: "/news", name: "Results calendar", about: "Board meetings for results, ex-dividend dates, IPOs and expiries." },
+];
+
 const LISTS = ["gainers_1w", "near_high", "fii_in", "dii_in", "breakouts", "golden_cross"];
 
 export default function MarketPage(props: PageProps<"/market">) {
@@ -30,12 +39,29 @@ export default function MarketPage(props: PageProps<"/market">) {
       <Suspense fallback={<Skeleton className="h-[600px] rounded-xl" />}>
         <MapAndSectors searchParams={props.searchParams} />
       </Suspense>
+      <Section title={<span id="contributors" className="scroll-mt-28">Nifty 50 contributors, in index points</span>}>
+        <Suspense fallback={<Skeleton className="h-[320px] rounded-xl" />}>
+          <Contributors />
+        </Suspense>
+      </Section>
       <Suspense fallback={<Skeleton className="h-[480px] rounded-xl" />}>
         <Options searchParams={props.searchParams} />
       </Suspense>
       <Suspense fallback={<Skeleton className="h-[640px] rounded-xl" />}>
         <Lists />
       </Suspense>
+      <Section title="More tools">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {TOOLS.map((t) => (
+            <li key={t.href}>
+              <Link href={t.href} className="flex h-full flex-col gap-1 rounded-xl border bg-surface/60 p-4 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-foreground/[0.03] active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5">
+                <span className="text-sm font-medium">{t.name}</span>
+                <span className="text-sm text-muted-foreground">{t.about}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
     </Page>
   );
 }

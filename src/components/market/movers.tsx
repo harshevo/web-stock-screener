@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Change } from "@/components/change";
+import { Sparkline } from "@/components/sparkline";
 import { companyName, crore, isNum, price, ratio, tone } from "@/lib/format";
 import type { Num, Ranking } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,8 @@ function Cell({ col, v, signed }: { col: Col; v: Num; signed: boolean }) {
 }
 
 /** A ranking's first rows: the first column as a level, the second as the move that ranks them. */
-export function MoverList({ ranking, rows = 5, ranked = false }: { ranking: Ranking; rows?: number; ranked?: boolean }) {
+/** With `lines`, each row shows its stock's recent closes as a small line. */
+export function MoverList({ ranking, rows = 5, ranked = false, lines }: { ranking: Ranking; rows?: number; ranked?: boolean; lines?: Record<string, number[]> }) {
   const [first, second] = ranking.columns;
   return (
     <ul className="flex flex-col">
@@ -35,6 +37,7 @@ export function MoverList({ ranking, rows = 5, ranked = false }: { ranking: Rank
                   {name && <span className="truncate text-xs text-muted-foreground">{name}</span>}
                 </span>
               </span>
+              {lines?.[r.symbol] && <Sparkline values={lines[r.symbol]} width={56} height={24} className="ml-auto shrink-0" />}
               <span className="tabular flex shrink-0 flex-col items-end font-mono">
                 {first && (
                   <span className="text-sm">

@@ -9,8 +9,9 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 const serif = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
-// runs before paint, so the theme never flashes: the stored one, else the system's
-const THEME_SCRIPT = `try{var t=localStorage.theme;if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
+// runs before paint, so the theme never flashes (the stored one, else the system's),
+// nor the screener's sidebar at the wrong width
+const THEME_SCRIPT = `try{var t=localStorage.theme;if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.dataset.theme="dark";if(localStorage.sidebar==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`;
 
 export const metadata: Metadata = {
   title: { default: "vresearch — India stock screener", template: "%s · vresearch" },

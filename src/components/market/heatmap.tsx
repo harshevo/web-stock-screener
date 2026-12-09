@@ -2,9 +2,9 @@ import Link from "next/link";
 import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy";
 import { pct } from "@/lib/format";
 import type { Heatmap as H } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const W = 1000;
-const H_ = 560;
 // how far a move must go to reach full colour, by span
 const FULL: Record<string, number> = { "1d": 3, "1w": 6, "1m": 10, "3m": 18, "6m": 25, "1y": 40 };
 
@@ -24,11 +24,17 @@ export function heatColor(p: number | null | undefined, full: number) {
   return { bg, fg: t > 0.55 ? "var(--heat-strong-fg)" : "var(--foreground)" };
 }
 
+/** A tile's ticker fits when the tile, at its narrowest on screen, is wider than the word (12px semibold). */
+const fits = (w: number, symbol: string) => w >= symbol.length * 7.6 + 12;
+
 /**
- * The biggest companies as tiles sized by market cap and coloured by their
- * move, grouped by sector. Laid out on the server: plain links, no script.
+ * One layout of the map, `w` units wide and `height` px tall (so a unit down
+ * is a pixel), drawn at `scale` px per unit across at the narrowest it shows.
+ * A tile is a link only when it is 44px or more both ways on screen, and
+ * says its ticker and move only when they fit; the rest is colour, with its
+ * name in the tooltip.
  */
-export function Heatmap({ data, height = 520 }: { data: H; height?: number }) {
+function Layout({ data, w: W, height, scale, className }: { data: H; w: number; height: number; scale: number; className?: string }) {
   const full = FULL[data.measure] ?? 5;
   const root = hierarchy<Node>({
     name: "market",
@@ -40,49 +46,74 @@ export function Heatmap({ data, height = 520 }: { data: H; height?: number }) {
     .sum((d) => d.value ?? 0)
     .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
 
-  const laid = treemap<Node>().size([W, H_]).paddingOuter(2).paddingTop(18).paddingInner(2).tile(treemapSquarify.ratio(1.2)).round(true)(root);
+  const laid = treemap<Node>().size([W, height]).paddingOuter(0).paddingTop(20).paddingInner(2).tile(treemapSquarify.ratio(1.2)).round(true)(root);
 
   return (
-    <div className="relative w-full overflow-hidden rounded-xl" style={{ height }}>
-      {laid.children?.map((g) => (
-        <div
-          key={g.data.name}
-          className="absolute truncate px-1 text-[10px] font-medium tracking-wide text-muted-foreground uppercase"
-          style={{ left: `${(g.x0 / W) * 100}%`, top: `${(g.y0 / H_) * 100}%`, width: `${((g.x1 - g.x0) / W) * 100}%`, height: 18, lineHeight: "18px" }}
-        >
-          {g.data.name}
-        </div>
-      ))}
+    <div className={cn("relative w-full overflow-hidden", className)} style={{ height }}>
+      {laid.children?.map((g) =>
+        (g.x1 - g.x0) * scale >= g.data.name.length * 6.8 + 6 ? (
+          <div
+            key={g.data.name}
+            className="absolute overflow-hidden text-xs font-medium whitespace-nowrap text-foreground/80"
+            style={{ left: `${(g.x0 / W) * 100}%`, top: g.y0, width: `${((g.x1 - g.x0) / W) * 100}%`, height: 20, lineHeight: "18px" }}
+          >
+            {g.data.name}
+          </div>
+        ) : null,
+      )}
       {laid.leaves().map((l) => {
         const w = l.x1 - l.x0;
         const h = l.y1 - l.y0;
-        const big = w > 70 && h > 38;
+        const symbol = l.data.symbol ?? "";
+        const label = fits(w * scale, symbol) && h >= 40;
         const c = heatColor(l.data.pct, full);
-        return (
+        const box = { left: `${(l.x0 / W) * 100}%`, top: l.y0, width: `${(w / W) * 100}%`, height: h, background: c.bg, color: c.fg };
+        const inner = label && (
+          <>
+            <span className="text-xs font-semibold">{symbol}</span>
+            <span className="tabular font-mono text-[11px]">{pct(l.data.pct)}</span>
+          </>
+        );
+        return w * scale >= 44 && h >= 44 ? (
           <Link
-            key={l.data.symbol}
-            href={`/stock/${l.data.symbol}`}
+            key={symbol}
+            href={`/stock/${symbol}`}
             title={`${l.data.name} ${pct(l.data.pct)}`}
             className="absolute flex flex-col items-center justify-center overflow-hidden rounded-[3px] text-center transition-[filter] hover:brightness-95"
-            style={{
-              left: `${(l.x0 / W) * 100}%`,
-              top: `${(l.y0 / H_) * 100}%`,
-              width: `${(w / W) * 100}%`,
-              height: `${(h / H_) * 100}%`,
-              background: c.bg,
-              color: c.fg,
-            }}
+            style={box}
           >
-            {big && (
-              <>
-                <span className="max-w-full truncate px-1 text-xs font-semibold">{l.data.symbol}</span>
-                <span className="tabular font-mono text-[11px] opacity-80">{pct(l.data.pct)}</span>
-              </>
-            )}
+            {inner}
           </Link>
+        ) : (
+          <div key={symbol} title={`${l.data.name} ${pct(l.data.pct)}`} className="absolute flex flex-col items-center justify-center overflow-hidden rounded-[3px] text-center" style={box}>
+            {inner}
+          </div>
         );
       })}
     </div>
+  );
+}
+
+/** The `n` biggest tiles by market cap, still in their sectors. */
+function biggest(data: H, n: number): H {
+  const cut = data.groups
+    .flatMap((g) => g.tiles.map((t) => t.market_cap))
+    .sort((a, b) => b - a)[n - 1];
+  return { ...data, groups: data.groups.map((g) => ({ ...g, tiles: g.tiles.filter((t) => t.market_cap >= cut) })).filter((g) => g.tiles.length > 0) };
+}
+
+/**
+ * The biggest companies as tiles sized by market cap and coloured by their
+ * move, grouped by sector. Laid out on the server: plain links, no script.
+ * From 768px wide the whole map; on a phone the 20 biggest, laid out for its
+ * width, so no tile is a sliver and no label is cut.
+ */
+export function Heatmap({ data, height = 520 }: { data: H; height?: number }) {
+  return (
+    <>
+      <Layout data={data} w={1000} height={height} scale={0.7} className="max-md:hidden" />
+      <Layout data={biggest(data, 20)} w={360} height={height} scale={0.95} className="md:hidden" />
+    </>
   );
 }
 
