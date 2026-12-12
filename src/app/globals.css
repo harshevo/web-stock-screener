@@ -70,33 +70,27 @@
   --destructive: oklch(0.57 0.21 25);
   --border: oklch(0.91 0 0);
   --input: oklch(0.88 0 0);
-  --up: oklch(0.57 0.14 158);
-  --down: oklch(0.57 0.21 25);
+  --up: #08784e;
+  --down: #c53632;
   --chart-2: oklch(0.55 0.1 255);
   --chart-4: oklch(0.6 0.12 300);
   --chart-5: oklch(0.65 0.1 200);
   --radius: 0.625rem;
-  --brand-gradient: linear-gradient(100deg in oklch, var(--brand-1), var(--brand-2));
 
-  /* the palette: white, then #F8D8BA, #F3B691, #EF9758, #EC6E2E */
-  --palette-1: #f8d8ba;
+  /* Shared brand colours and theme-specific chart inks. */
   --palette-2: #f3b691;
   --palette-3: #ef9758;
   --palette-4: #ec6e2e;
-  /* the home page's radial pools: the palette, strong on white */
-  --pool-1: rgb(248 216 186 / 0.7);
-  --pool-2: rgb(243 182 145 / 0.55);
-  --pool-3: rgb(239 151 88 / 0.45);
-  --pool-4: rgb(236 110 46 / 0.38);
+  --ink: #bf480f;
+  --trace: #ee601c;
+  --wash: #ffb36d;
+  --panel-shadow: 0 2px 4px #331a0904, 0 12px 36px -20px #49210d21;
   --heat-0: oklch(0.95 0 0);
   --heat-l0: 0.94;
-  --heat-dl: 0.36;
-  --heat-strong-fg: oklch(1 0 0);
+  --heat-dl: 0.23;
   --primary: var(--palette-4);
   --primary-foreground: oklch(0.14 0 0);
   --ring: var(--palette-4);
-  --hero-tint: var(--palette-1);
-  --hero-deep: var(--palette-3);
   --brand-1: var(--palette-4);
   --brand-2: var(--palette-3);
   --chart-1: oklch(0.65 0.19 42);
@@ -105,14 +99,14 @@
 }
 
 [data-theme="dark"] {
-  --background: oklch(0.08 0 0);
-  --surface: oklch(0.13 0 0);
+  --background: #080808;
+  --surface: #101010;
   --foreground: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.68 0 0);
+  --muted-foreground: #aaa8a6;
   --subtle: oklch(0.48 0 0);
-  --card: oklch(0.13 0 0);
+  --card: #151515;
   --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.15 0 0);
+  --popover: #181818;
   --popover-foreground: oklch(0.97 0 0);
   --primary: var(--palette-4);
   --primary-foreground: oklch(0.12 0 0);
@@ -127,15 +121,12 @@
   --input: oklch(1 0 0 / 14%);
   --up: oklch(0.76 0.15 158);
   --down: oklch(0.68 0.19 25);
-  --hero-tint: oklch(0.2 0.055 45);
-  --hero-deep: var(--palette-3);
   --brand-1: var(--palette-4);
   --brand-2: var(--palette-2);
-  /* the same palette as a glow on black */
-  --pool-1: rgb(248 216 186 / 0.05);
-  --pool-2: rgb(243 182 145 / 0.09);
-  --pool-3: rgb(239 151 88 / 0.16);
-  --pool-4: rgb(236 110 46 / 0.36);
+  --ink: #ff995e;
+  --trace: #ff8a42;
+  --wash: #582407;
+  --panel-shadow: inset 0 1px #ffffff06, 0 12px 36px -20px #0009;
   --chart-1: oklch(0.72 0.18 45);
   --chart-2: oklch(0.7 0.1 250);
   --chart-3: oklch(0.85 0.13 85);
@@ -143,8 +134,7 @@
   --chart-5: oklch(0.75 0.1 200);
   --heat-0: oklch(0.18 0 0);
   --heat-l0: 0.24;
-  --heat-dl: -0.3;
-  --heat-strong-fg: var(--foreground);
+  --heat-dl: -0.27;
   color-scheme: dark;
 }
 
@@ -176,64 +166,6 @@
   font-variant-numeric: tabular-nums slashed-zero;
 }
 
-@utility text-gradient {
-  background-image: var(--brand-gradient);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-/*
- * The home page's wash: radial pools of the palette, each running from its
- * deepest orange through the lighter ones to clear, from the hero down to
- * the foot. The first three sit by the hero (px, so they stay there however
- * long the page grows); the rest are placed down the page in %.
- */
-@utility bg-home {
-  background-color: var(--background);
-  background-image:
-    radial-gradient(60% 620px at 50% -200px, var(--pool-1), transparent),
-    radial-gradient(55% 640px at 84% 640px, var(--pool-4), var(--pool-3) 20%, var(--pool-2) 40%, var(--pool-1) 60%, transparent 80%),
-    radial-gradient(45% 560px at 6% 560px, var(--pool-2), var(--pool-1) 45%, transparent),
-    radial-gradient(55% 32% at 100% 50%, var(--pool-3), var(--pool-2) 30%, var(--pool-1) 55%, transparent),
-    radial-gradient(55% 30% at 0% 74%, var(--pool-2), var(--pool-1) 45%, transparent),
-    radial-gradient(75% 26% at 60% 104%, var(--pool-4), var(--pool-3) 25%, var(--pool-1) 55%, transparent);
-}
-
-/* the hero search bar's border: a light that circles it, with a soft glow */
-@property --spin {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes spin-glow {
-  to {
-    --spin: 360deg;
-  }
-}
-@layer components {
-  .glow-ring {
-    position: relative;
-    isolation: isolate;
-  }
-  .glow-ring::before,
-  .glow-ring::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border-radius: inherit;
-    background: conic-gradient(from var(--spin), transparent 0deg, var(--brand-1) 70deg, var(--brand-2) 120deg, transparent 190deg);
-    /* two turns, then it rests: nothing moves past 5 s without the hero's pause button */
-    animation: spin-glow 4s linear infinite;
-  }
-  .glow-ring::after {
-    inset: -3px;
-    filter: blur(16px);
-    opacity: 0.5;
-  }
-}
-
 /*
  * Liquid glass: a pane that blurs and brightens what is behind it, with a
  * rim of light that is brightest on the top-left edge and catches again at
@@ -242,12 +174,12 @@
  */
 @layer components {
   .liquid-glass {
-    --glass-fill: color-mix(in oklch, var(--background) 46%, transparent);
+    --glass-fill: color-mix(in oklch, var(--background) 82%, transparent);
     --glass-rim: rgb(255 255 255 / 0.85);
     --glass-rim-low: rgb(255 255 255 / 0.12);
     --glass-glow: rgb(255 255 255 / 0.55);
     --glass-sheen: rgb(255 255 255 / 0.5);
-    --glass-shadow: oklch(0.3 0.04 45 / 0.22);
+    --glass-shadow: oklch(0.3 0.04 45 / 0.14);
     position: relative;
     isolation: isolate;
     background: var(--glass-fill);
@@ -295,7 +227,7 @@
     pointer-events: none;
   }
   [data-theme="dark"] .liquid-glass {
-    --glass-fill: color-mix(in oklch, var(--background) 52%, transparent);
+    --glass-fill: color-mix(in oklch, var(--card) 80%, transparent);
     --glass-rim: rgb(255 255 255 / 0.32);
     --glass-rim-low: rgb(255 255 255 / 0.05);
     --glass-glow: rgb(255 255 255 / 0.1);
@@ -349,9 +281,7 @@
 /*
  * One container and one section box for every page: the header's bar, the
  * page's content and the home page's sections share the same left and right
- * lines (--gut each side, 1200 wide at most). A `.screen` is exactly one
- * screen, or two with --h: 2; on a phone it grows with what it holds, from
- * --hm screens.
+ * lines (--gut each side, 1200 wide at most). Sections grow to fit their data.
  */
 :root {
   --gut: 16px;
@@ -376,7 +306,7 @@
     margin-inline: auto;
   }
   .screen {
-    height: calc(var(--h, 1) * 100svh);
+    min-height: calc(var(--h, 1) * 100svh);
     padding-top: var(--padt);
     padding-bottom: var(--padb);
   }
@@ -388,49 +318,241 @@
   }
   /* the hero's words enter once on load; at rest without script, and still when motion is reduced */
   .enter > * {
-    animation: enter-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: enter-rise .5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .enter > :nth-child(2) { animation-delay: 0.1s; }
-  .enter > :nth-child(3) { animation-delay: 0.2s; }
-  .enter > :nth-child(4) { animation-delay: 0.3s; }
-  .enter > :nth-child(5) { animation-delay: 0.4s; }
-  .enter > :nth-child(6) { animation-delay: 0.5s; }
-  /* the hero's pause button holds every motion in it */
-  [data-paused] .glow-ring::before,
-  [data-paused] .glow-ring::after {
-    animation-play-state: paused;
-  }
+  .enter > :nth-child(2) { animation-delay: 60ms; }
+  .enter > :nth-child(3) { animation-delay: 105ms; }
+}
+@property --formula-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes spin-glow {
+  to { --formula-angle: 360deg; }
 }
 @keyframes enter-rise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
-}
-
-/*
- * The site's wash: the hero's radial pools over one linear fade, held to the
- * window, so every page and every screen of it sits on the same colour.
- */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    radial-gradient(60% 620px at 50% -200px, var(--pool-1), transparent),
-    radial-gradient(55% 640px at 84% 70%, var(--pool-4), var(--pool-3) 20%, var(--pool-2) 40%, var(--pool-1) 60%, transparent 80%),
-    radial-gradient(45% 560px at 6% 62%, var(--pool-2), var(--pool-1) 45%, transparent),
-    linear-gradient(to bottom, transparent, color-mix(in oklch, var(--pool-1) 60%, transparent));
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 90% 65%, color-mix(in srgb, var(--wash) 10%, transparent), transparent 62%),
+      radial-gradient(ellipse at 5% 10%, color-mix(in srgb, var(--wash) 8%, transparent), transparent 58%);
+  }
+  :is(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  :is(a, button, textarea, select, [tabindex]) {
+    scroll-margin-top: 5rem;
+  }
+}
+
+@layer components {
+  .panel {
+    background: var(--card);
+    border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+    box-shadow: var(--panel-shadow);
+    border-radius: 1.1rem;
+  }
+  .market-hero {
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    min-height: 100svh;
+    padding-block: clamp(7.5rem, 18svh, 15rem) clamp(1.5rem, 4svh, 3rem);
+    --hero-gap: clamp(2rem, 7svh, 6rem);
+    background:
+      radial-gradient(65% 40% at 50% 69%, color-mix(in srgb, var(--wash) 26%, transparent), transparent),
+      radial-gradient(70% 46% at 50% 0%, color-mix(in srgb, var(--wash) 12%, transparent), transparent);
+  }
+  .hero-content { display: flex; flex-direction: column; flex: 1; gap: var(--hero-gap); }
+  .hero-heading {
+    font-size: clamp(4rem, 7.65vw, 7.25rem);
+    letter-spacing: -.038em;
+    word-spacing: .05em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .hero-heading em {
+    color: var(--ink);
+    letter-spacing: -.035em;
+  }
+  .formula-shell {
+    isolation: isolate;
+    border-radius: 1.1rem;
+    box-shadow: 0 22px 64px -30px color-mix(in srgb, var(--primary) 55%, transparent);
+  }
+  .formula-shell::before,
+  .formula-shell::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(from var(--formula-angle), transparent, var(--brand-1) 70deg, var(--brand-2) 120deg, transparent 190deg);
+    animation: spin-glow 4s linear infinite;
+  }
+  .formula-shell::after {
+    inset: -3px;
+    filter: blur(16px);
+    opacity: .5;
+  }
+  .formula-shell[data-paused]::before,
+  .formula-shell[data-paused]::after { animation-play-state: paused; }
+  .formula-example {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    color: var(--muted-foreground);
+    font-size: .8125rem;
+    min-height: 44px;
+    padding-inline: .55rem;
+    transition: color .15s, transform .15s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .formula-example:hover { color: var(--ink); transform: translateY(-2px); }
+    .chart-period:hover { color: var(--foreground); }
+  }
+  .formula-example:active { transform: scale(.97); }
+  .index-history {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 17rem;
+  }
+  .chart-segments {
+    display: flex;
+    align-items: center;
+    border-radius: .875rem;
+    padding-inline: 3px;
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 5%, transparent);
+  }
+  .chart-period {
+    position: relative;
+    isolation: isolate;
+    width: 44px;
+    height: 44px;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    transition: transform .15s cubic-bezier(.23,1,.32,1), color .15s;
+  }
+  .chart-period::before {
+    content: "";
+    position: absolute;
+    inset: 4px 1px;
+    border-radius: .625rem;
+    z-index: -1;
+    transition: background-color .15s, box-shadow .15s;
+  }
+  .chart-period:active { transform: scale(.97); }
+  @media (prefers-reduced-motion: reduce) {
+    .formula-example:is(:hover,:active), .chart-period:active { transform: none; }
+  }
+  .chart-period[aria-pressed=true] { color: var(--ink); }
+  .chart-period[aria-pressed=true]::before {
+    background: color-mix(in srgb, var(--card) 90%, var(--brand-2) 10%);
+    box-shadow: 0 1px 4px #24160c15, inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  .index-plot {
+    --grid: color-mix(in srgb, var(--ink) 11%, transparent);
+    position: relative;
+    flex: 1;
+    color: var(--trace);
+    cursor: crosshair;
+    touch-action: pan-y pinch-zoom;
+  }
+  .index-plot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(var(--grid) 1px, transparent 1px);
+    background-size: calc(100% / 12) 25%;
+    mask-image: radial-gradient(ellipse 65% 62% at 50% 50%, black 20%, transparent 100%);
+  }
+  .index-area {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  }
+  .index-volume {
+    mask-image: linear-gradient(black 45%, #0008);
+  }
+  .index-dates {
+    display: flex;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+  @media (min-width: 52rem) {
+    .index-dates {
+      position: relative;
+      height: 1rem;
+    }
+    .index-dates span { position: absolute; translate: -50% 0; }
+    .index-dates span:first-child { translate: 0 0; }
+    .index-dates span:last-child { translate: -100% 0; }
+  }
+  .index-plot svg { position: absolute; inset: 0; }
+  .index-plot:focus-visible { outline-offset: 6px; }
+  .index-history label:hover { color: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    .index-history { animation: enter-rise .5s cubic-bezier(.23,1,.32,1) 145ms backwards; }
+  }
+  .index-line { filter: drop-shadow(0 1px 2px color-mix(in srgb, currentColor 30%, transparent)); }
+  .index-tooltip[data-below] { translate: -50% 1rem; }
+  .index-tooltip {
+    position: absolute;
+    translate: -50% calc(-100% - 1rem);
+    width: 11rem;
+    padding: .625rem;
+    font-size: .75rem;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    background: var(--foreground);
+    color: var(--background);
+    border-radius: .75rem;
+    pointer-events: none;
+  }
+  @media (max-height: 780px) {
+    .market-hero { --hero-gap: 1.5rem; padding-top: 7rem; }
+  }
+  @media (max-width: 365px) {
+    .chart-period { width: 40px; }
+  }
+  @media (max-width: 639px) {
+    .market-hero {
+      padding-top: clamp(6.5rem, 14svh, 9rem);
+      --hero-gap: 1.25rem;
+    }
+    .hero-heading { font-size: clamp(3.5rem, 16vw, 4.5rem); }
+    .hero-heading em { display: block; }
+    .formula-shell textarea::placeholder { font-size: clamp(.75rem, 3.75vw, 1rem); }
+    .formula-example { font-size: .75rem; padding-inline: clamp(.125rem, 1vw - 1px, .25rem); }
+    .index-history { gap: .625rem; min-height: 15rem; }
+    .index-plot::before { background-size: calc(100% / 6) 25%; }
   }
 }

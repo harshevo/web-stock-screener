@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /** A row of options as links (the choice lives in the URL), one of them current. */
 export function Segmented({ options, value, href }: { options: { value: string; label: string }[]; value: string; href: (v: string) => string }) {
   return (
-    <div className="inline-flex rounded-lg bg-muted p-[3px] text-xs">
+    <div className="inline-flex max-w-full overflow-x-auto rounded-xl border bg-muted/80 p-[3px] text-xs">
       {options.map((o) => (
         <Link
           key={o.value}
@@ -13,8 +13,8 @@ export function Segmented({ options, value, href }: { options: { value: string; 
           replace
           aria-current={o.value === value ? "true" : undefined}
           className={cn(
-            "rounded-md px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground",
-            o.value === value && "bg-background text-foreground shadow-sm",
+            "inline-flex min-h-8 shrink-0 items-center rounded-lg px-3 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground",
+            o.value === value && "bg-card text-foreground shadow-sm ring-1 ring-foreground/5",
           )}
         >
           {o.label}

@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 export function Section({ title, aside, children, className }: { title: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <div className="flex min-h-8 items-center justify-between gap-4">
-        <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         {aside}
       </div>
       {children}
@@ -18,8 +18,9 @@ export function Section({ title, aside, children, className }: { title: ReactNod
 export function Page({ children, className, belowHeader = true }: { children: ReactNode; className?: string; belowHeader?: boolean }) {
   return (
     <main
+      id="top"
       className={cn(
-        "wrap flex flex-1 flex-col gap-12 pb-8 md:pb-12",
+        "wrap flex flex-1 flex-col gap-9 pb-8 md:pb-12",
         belowHeader ? "pt-24 md:pt-28" : "pt-8 md:pt-12",
         className,
       )}
@@ -31,5 +32,5 @@ export function Page({ children, className, belowHeader = true }: { children: Re
 
 /** A thin-bordered panel for a chart or table. */
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("min-w-0 rounded-xl border bg-surface/60", className)}>{children}</div>;
+  return <div className={cn("panel min-w-0", className)}>{children}</div>;
 }

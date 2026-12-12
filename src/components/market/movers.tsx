@@ -24,21 +24,21 @@ function Cell({ col, v, signed }: { col: Col; v: Num; signed: boolean }) {
 export function MoverList({ ranking, rows = 5, ranked = false, lines }: { ranking: Ranking; rows?: number; ranked?: boolean; lines?: Record<string, number[]> }) {
   const [first, second] = ranking.columns;
   return (
-    <ul className="flex flex-col">
+    <ul className="flex flex-col divide-y divide-foreground/[.06]">
       {ranking.rows.slice(0, rows).map((r, i) => {
         const name = companyName(r.symbol, r.name);
         return (
           <li key={r.symbol}>
-            <Link href={`/stock/${r.symbol}`} className="-mx-2 flex items-center justify-between gap-4 rounded-md px-2 py-2 transition-colors hover:bg-muted/50">
+            <Link prefetch={false} href={`/stock/${r.symbol}`} className="-mx-2 flex min-h-12 items-center justify-between gap-2 rounded-lg px-2 py-2.5 md:max-lg:py-4 transition-colors hover:bg-primary/[.07] sm:gap-3">
               <span className="flex min-w-0 items-center gap-3">
                 {ranked && <span className="tabular w-5 shrink-0 text-right font-mono text-[11px] text-subtle">{i + 1}</span>}
                 <span className="flex min-w-0 flex-col">
-                  <span className="text-sm font-medium">{r.symbol}</span>
-                  {name && <span className="truncate text-xs text-muted-foreground">{name}</span>}
+                  <span className="truncate text-sm font-semibold">{r.symbol}</span>
+                  {name && <span title={name} className="line-clamp-2 text-xs text-muted-foreground">{name}</span>}
                 </span>
               </span>
-              {lines?.[r.symbol] && <Sparkline values={lines[r.symbol]} width={56} height={24} className="ml-auto shrink-0" />}
-              <span className="tabular flex shrink-0 flex-col items-end font-mono">
+              {lines?.[r.symbol] && <Sparkline values={lines[r.symbol]} width={56} height={24} className="ml-auto hidden shrink-0 @[17rem]:block" />}
+              <span className="tabular flex min-w-[4.25rem] shrink-0 flex-col items-end font-mono">
                 {first && (
                   <span className="text-sm">
                     <Cell col={first} v={r.values[0]} signed={false} />

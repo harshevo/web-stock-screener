@@ -64,7 +64,7 @@ function Levels({
   tone: string;
 }) {
   return (
-    <div className="rounded-xl border bg-surface/60 p-4">
+    <div className="panel p-4">
       <h3 className={`text-sm font-medium ${tone}`}>{title}</h3>
       <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
         {rows.map(([a, v]) => (

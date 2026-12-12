@@ -155,7 +155,7 @@ function OpenTable({ issues, today }: { issues: BookIssue[]; today: string }) {
   const by = (c: Col) => setSort((s) => (s.col === c ? { col: c, desc: !s.desc } : { col: c, desc: COLUMNS.find((k) => k.id === c)!.num === true }));
 
   return (
-    <div className="overflow-hidden rounded-2xl border bg-surface">
+    <div className="overflow-hidden panel">
       <div className="scrollbar-pill overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
@@ -268,7 +268,7 @@ function Timeline({ issues, today }: { issues: BookIssue[]; today: string }) {
   }, [today, issues.length]);
 
   return (
-    <div className="overflow-hidden rounded-2xl border bg-surface">
+    <div className="overflow-hidden panel">
       <div ref={box} className="scrollbar-pill overflow-x-auto">
         <div className="relative min-w-[640px] px-6 py-5 [--lead:9rem] sm:[--lead:13rem]">
           <div className="pointer-events-none absolute inset-y-3 right-6 left-[calc(var(--lead)+1.5rem)]">
@@ -366,7 +366,7 @@ function Gains({ issues }: { issues: BookIssue[] }) {
   const grid = "grid grid-cols-[6.5rem_1fr_3rem] gap-3 sm:grid-cols-[13rem_1fr_4.5rem] sm:gap-4";
 
   return (
-    <div className="rounded-2xl border bg-surface px-5 py-5 sm:px-6">
+    <div className="panel px-5 py-5 sm:px-6">
       <div className={cn(grid, "pb-3")}>
         <span />
         <div className="relative h-4">

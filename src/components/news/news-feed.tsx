@@ -258,7 +258,7 @@ export function NewsFeed({
         </div>
       )}
 
-      <div className="overflow-clip rounded-2xl border bg-surface/80">
+      <div className="panel overflow-clip">
         <Pulse
           stories={matching}
           today={today}

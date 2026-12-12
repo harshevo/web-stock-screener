@@ -54,7 +54,7 @@ function Column({
   max: number;
 }) {
   return (
-    <div className="rounded-xl border bg-surface/60 p-4">
+    <div className="panel p-4">
       <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
       <ul className="mt-3 flex flex-col">
         {rows.map((x) => (

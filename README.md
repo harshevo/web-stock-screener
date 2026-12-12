@@ -29,9 +29,9 @@ In development, [Agentation](https://agentation.com) adds a toolbar in the botto
 | | |
 | --- | --- |
 | UI | shadcn/ui on Base UI, Tailwind CSS v4, OKLCH tokens in `src/app/globals.css`: orange on white (light) or on pitch black (dark), switched by the sun/moon toggle in the header, kept in `localStorage`, else following the system |
-| Type | Inter (UI), Instrument Serif (the hero's headline and figures), JetBrains Mono (figures and formulas, tabular) |
-| Motion | `motion` for the hero and scroll reveals; `prefers-reduced-motion` stops them |
-| Hero | A WebGL fragment shader with no library: a live price chart (scrolling line, area, quieter lines, a pulsing last price) on a transparent canvas, in `src/components/hero/market-field.tsx`. The whole home page sits on a radial wash in the theme colours (`bg-home` in `globals.css`) |
+| Type | Inter (UI), Instrument Serif (home headings), JetBrains Mono (figures and formulas) |
+| Motion | Homepage entrance, rotating formula glow and typed examples. Pause beside the presets or use reduced motion. Focus freezes the example, Tab fills it in and Enter runs it. |
+| Hero | A formula editor and theme-aware SVG chart in `src/components/hero/index-chart.tsx`. Switch between four indices, closing prices and daily candles. The percent change compares the first and last closes shown. Bars show turnover when available. Point, touch or use the arrow keys to inspect a session. |
 | Charts | lightweight-charts (price), Recharts (scatter, results), d3-hierarchy (heatmap layout, server-rendered) |
 
 ## Layout

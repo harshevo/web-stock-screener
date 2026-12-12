@@ -61,7 +61,7 @@ export function HoldersTable({ fii, dii }: { fii: HoldersAnswer | null; dii: Hol
       {rows.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">No filings to compare yet.</p>
       ) : (
-        <div className="scrollbar-pill overflow-x-auto rounded-xl border bg-surface/60">
+        <div className="scrollbar-pill panel overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">

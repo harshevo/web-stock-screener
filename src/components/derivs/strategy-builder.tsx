@@ -345,7 +345,7 @@ export function StrategyBuilder({
           </dl>
         </div>
 
-        <figure className="flex flex-col gap-2 rounded-xl border bg-surface/60 p-4">
+        <figure className="flex flex-col gap-2 panel p-4">
           <svg
             viewBox={`0 0 ${W} ${H}`}
             className="h-auto w-full overflow-visible"

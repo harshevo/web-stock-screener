@@ -3,7 +3,6 @@
 import { NavigationMenu } from "@base-ui/react/navigation-menu";
 import {
   ArrowUpRightIcon,
-  ChevronDownIcon,
   MenuIcon,
   XIcon,
 } from "lucide-react";
@@ -153,7 +152,7 @@ function EntryLink({
     <NavigationMenu.Link
       render={<Link href={e.href} />}
       aria-current={path === e.href ? "page" : undefined}
-      className="flex flex-col gap-1 rounded-xl px-3.5 py-3 transition-colors duration-150 hover:bg-foreground/[0.05] focus-visible:bg-foreground/[0.06] focus-visible:outline-none"
+      className="flex flex-col gap-1 rounded-xl px-3.5 py-3 transition-colors duration-150 hover:bg-foreground/[0.05] focus-visible:bg-foreground/[0.06] focus-visible:outline-offset-[-2px]"
     >
       <span className="flex items-center gap-1.5 text-sm font-medium">
         {e.label}
@@ -284,7 +283,7 @@ function Menu({
       <NavigationMenu.List className="flex items-center gap-0.5">
         <NavigationMenu.Item>
           <NavigationMenu.Link
-            render={<Link href="/screener" />}
+            render={<Link href="/screener" prefetch={false} />}
             aria-current={path?.startsWith("/screener") ? "page" : undefined}
             className={cn(
               pill,
@@ -306,9 +305,6 @@ function Menu({
               )}
             >
               {g.label}
-              <NavigationMenu.Icon className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[popup-open]:rotate-180">
-                <ChevronDownIcon className="size-3.5 opacity-70" />
-              </NavigationMenu.Icon>
             </NavigationMenu.Trigger>
             <NavigationMenu.Content
               className={cn(

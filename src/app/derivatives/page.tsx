@@ -229,7 +229,7 @@ function Dashboard({
   const move =
     d?.straddle && d.underlying ? (d.straddle / d.underlying) * 100 : null;
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-6 rounded-xl border bg-surface/60 p-5 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-x-6 gap-y-6 panel p-5 sm:grid-cols-3 lg:grid-cols-6">
       <Stat
         label={`Spot · ${d ? day(d.date) : ""}`}
         value={num(d?.underlying)}
@@ -527,7 +527,7 @@ function Chain({ c }: { c: ChainOn }) {
   const rows = c.strikes.slice(Math.max(0, near - 15), near + 16);
   const maxOi = Math.max(1, ...rows.flatMap((r) => [r.call_oi, r.put_oi]));
   return (
-    <div className="overflow-x-auto rounded-xl border bg-surface/60">
+    <div className="panel overflow-x-auto">
       <table className="w-full min-w-[720px] text-sm">
         <thead>
           <tr className="border-b text-xs text-muted-foreground">
@@ -672,7 +672,7 @@ function MultiStrike({ h }: { h: OptionsHistory }) {
   );
   const rows = h.strikes.slice(Math.max(0, near - 6), near + 7);
   return (
-    <div className="overflow-x-auto rounded-xl border bg-surface/60">
+    <div className="panel overflow-x-auto">
       <table className="w-full min-w-max text-sm">
         <thead>
           <tr className="border-b text-xs text-muted-foreground">

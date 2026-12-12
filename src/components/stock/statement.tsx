@@ -132,7 +132,7 @@ export function Statement({
   const edge =
     "sticky left-0 z-[1] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-border";
   return (
-    <ScrollEnd label={label} className="rounded-2xl border bg-surface/60">
+    <ScrollEnd label={label} className="panel">
       <table className="w-full min-w-max border-separate border-spacing-0 text-sm">
         <thead>
           <tr>

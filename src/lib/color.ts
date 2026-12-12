@@ -35,9 +35,9 @@ export function setTheme(t: Theme, from?: { x: number; y: number }) {
   document.startViewTransition(() => apply(t)).ready.then(() => {
     document.documentElement.animate(
       { clipPath: [`circle(0px at ${from.x}px ${from.y}px)`, `circle(${r}px at ${from.x}px ${from.y}px)`] },
-      { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+      { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
     );
-  });
+  }).catch(() => { /* A newer view transition superseded this one. */ });
 }
 
 export type RGB = [number, number, number];

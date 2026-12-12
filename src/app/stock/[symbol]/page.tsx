@@ -130,7 +130,7 @@ async function Stock({
         <SectionNav items={nav} />
         <div className="flex min-w-0 flex-col gap-14">
           <Block id="chart" title="Price and valuation">
-            <div className="rounded-xl border bg-surface/60 p-4">
+            <div className="panel p-4">
               <StockChart symbol={s.symbol} bars={bars} filings={!!fin} />
             </div>
             <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">

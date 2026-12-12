@@ -168,7 +168,7 @@ async function Positioning() {
 /** Each participant's net contracts in each leg, with the day's change, and how long they are. */
 function Participants({ p }: { p: PositioningAnswer }) {
   return (
-    <div className="scrollbar-pill mt-4 overflow-x-auto rounded-xl border bg-surface/60">
+    <div className="scrollbar-pill mt-4 panel overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
         <thead>
           <tr className="border-b text-left text-xs text-muted-foreground">

@@ -76,6 +76,10 @@ export interface IndexRow {
 }
 
 export interface IndexClose {
+  open: Num;
+  high: Num;
+  low: Num;
+  turnover_cr: Num;
   date: string;
   close: number;
   change_pct: Num;

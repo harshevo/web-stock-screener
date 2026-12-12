@@ -10,7 +10,7 @@ export function Logo() {
     <Link
       href="/"
       aria-label="vresearch home"
-      className="flex h-11 min-w-11 shrink-0 items-center gap-2 font-semibold tracking-tight"
+      className="flex h-11 min-w-11 shrink-0 items-center gap-1.5 font-semibold tracking-tight"
     >
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
         <defs>
@@ -29,7 +29,7 @@ export function Logo() {
         />
         <circle cx="19" cy="5" r="2" fill="var(--brand-1)" />
       </svg>
-      <span className="max-sm:hidden">vresearch</span>
+      <span className="text-[17px] tracking-[-.04em]">vresearch</span>
     </Link>
   );
 }
@@ -43,7 +43,8 @@ export function Logo() {
 export function SiteHeader() {
   return (
     <header className="nav fixed inset-x-0 top-0 z-40 h-[4.25rem] pt-3">
-      <div className="wrap liquid-glass flex h-14 items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 sm:gap-6 sm:pr-2 sm:pl-4">
+      <div className="wrap liquid-glass flex border border-foreground/[.08] h-14 items-center gap-1 rounded-full py-1.5 pr-1.5 pl-3 sm:gap-6 sm:pr-2 sm:pl-4">
+        <a href="#top" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:z-10 focus:rounded-full focus:bg-card focus:px-4 focus:py-2">Skip to content</a>
         <Logo />
         <Suspense fallback={<NavLinksStatic />}>
           <Nav />

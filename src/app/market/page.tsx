@@ -54,7 +54,7 @@ export default function MarketPage(props: PageProps<"/market">) {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {TOOLS.map((t) => (
             <li key={t.href}>
-              <Link href={t.href} className="flex h-full flex-col gap-1 rounded-xl border bg-surface/60 p-4 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-foreground/[0.03] active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5">
+              <Link href={t.href} className="flex h-full flex-col gap-1 panel p-4 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-foreground/[0.03] active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5">
                 <span className="text-sm font-medium">{t.name}</span>
                 <span className="text-sm text-muted-foreground">{t.about}</span>
               </Link>
@@ -70,7 +70,7 @@ async function Day() {
   const m = await getMarket();
   if (!m) return <p className="text-sm text-muted-foreground">The research server is offline.</p>;
   return (
-    <Section title="Today">
+    <Section title={`NSE close · ${shortDate(m.as_of)}`}>
       <DaySummary b={m.breadth} flows={m.flows_day} streaks={{ fii: m.fii_streak, dii: m.dii_streak }} />
     </Section>
   );
@@ -85,7 +85,7 @@ async function MapAndSectors({ searchParams }: { searchParams: PageProps<"/marke
 
   return (
     <div className="flex flex-col gap-12">
-      <Section title="Market map" aside={<Segmented options={SPANS} value={span} href={(v) => `/market?m=${v}`} />}>
+      <Section title={<span id="map" className="scroll-mt-24">Market map</span>} aside={<Segmented options={SPANS} value={span} href={(v) => `/market?m=${v}`} />}>
         {heat && <Heatmap data={heat} height={600} />}
       </Section>
       {tiles.length > 0 && (
@@ -101,7 +101,7 @@ async function Lists() {
   const all = (await Promise.all([getRankings("movers", 20), getRankings("money", 20), getRankings("momentum", 20)])).flat();
   const picks = LISTS.map((id) => all.find((r) => r.id === id)).filter((r) => !!r);
   return (
-    <Section title="Rankings">
+    <Section title={<span id="rankings" className="scroll-mt-24">Rankings</span>}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {picks.map((r) => (
           <Panel key={r.id} className="flex flex-col">

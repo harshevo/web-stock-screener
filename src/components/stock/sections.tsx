@@ -77,7 +77,7 @@ export function AboutBlock({ about }: { about: About }) {
   const shown = facts.filter((f): f is [string, string] => !!f[1]);
   return (
     <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr_1fr]">
-      <div className="rounded-xl border bg-surface/60 p-5">
+      <div className="panel p-5">
         <h3 className="text-sm font-medium">About {about.name}</h3>
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
           {shown.map(([k, v]) => (
@@ -131,7 +131,7 @@ function Notes({
   empty: string;
 }) {
   return (
-    <div className="rounded-xl border bg-surface/60 p-5">
+    <div className="panel p-5">
       <h3
         className={cn(
           "flex items-center gap-2 text-sm font-medium",
@@ -265,7 +265,7 @@ export async function Peers({ stock }: { stock: StockDetail }) {
         The {rows.length} largest companies in{" "}
         <span className="text-foreground">{stock.sector}</span> by market cap.
       </p>
-      <ScrollEnd label="Peer comparison" className="border bg-surface/60">
+      <ScrollEnd label="Peer comparison" className="panel">
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
             <tr className="border-b">
@@ -410,7 +410,7 @@ export function Growth({ m }: { m: Record<string, Num> }) {
         const rows = c.rows.filter(([, v]) => isNum(v));
         if (!rows.length) return null;
         return (
-          <div key={c.title} className="rounded-xl border bg-surface/60 p-5">
+          <div key={c.title} className="panel p-5">
             <h3 className="text-sm font-medium">{c.title}</h3>
             <dl className="mt-3 flex flex-col gap-1.5 text-sm">
               {rows.map(([k, v]) => (
@@ -500,7 +500,7 @@ export function ShareholdingBlock({ data }: { data: Shareholding }) {
       )}
       <ScrollEnd
         label="Shareholding by filing"
-        className="border bg-surface/60"
+        className="panel"
       >
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
